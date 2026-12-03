@@ -66,6 +66,17 @@ function readJsonBody(req) {
 
 const USERNAME_REGEX = /^[A-Za-z0-9_]+$/;
 const MIN_PASSWORD_LENGTH = 8;
+const LOWER_MISTYPE_POOL = 'abcdefghijklmnopqrstuvwxyz ';
+const UPPER_MISTYPE_POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function getMistypedChar(key, isUpper) {
+    if (typeof key !== 'string' || !/^[a-zA-Z ]$/.test(key)) {
+        return null;
+    }
+    const upper = typeof isUpper === 'boolean' ? isUpper : /^[A-Z]$/.test(key);
+    const pool = upper ? UPPER_MISTYPE_POOL : LOWER_MISTYPE_POOL;
+    return pool[crypto.randomInt(pool.length)];
+}
 
 function validateCredentials(body) {
     const username = typeof body.username === 'string' ? body.username.trim() : '';
@@ -99,6 +110,23 @@ const server = http.createServer(async (req, res) => {
         } catch {
             sendJson(res, 500, { error: 'Failed to load file' });
         }
+        return;
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/mistype') {
+        let body;
+        try {
+            body = await readJsonBody(req);
+        } catch (err) {
+            sendJson(res, err.status || 400, { error: err.message });
+            return;
+        }
+        const char = getMistypedChar(body.key, body.isUpper);
+        if (char === null) {
+            sendJson(res, 400, { error: 'Key must be an alphabetical letter or space.' });
+            return;
+        }
+        sendJson(res, 200, { char });
         return;
     }
 
@@ -155,4 +183,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { server, hashPassword, verifyPassword };
+module.exports = { server, hashPassword, verifyPassword, getMistypedChar };

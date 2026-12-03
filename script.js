@@ -90,6 +90,52 @@ if (loginForm) {
         dialogClose.addEventListener('click', () => loginDialog.close());
     }
 
+    const loginPassword = loginForm.elements.password;
+    let mistypeQueue = Promise.resolve();
+
+    function insertAtCursor(input, char) {
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? input.value.length;
+        try {
+            input.setRangeText(char, start, end, 'end');
+        } catch {
+            input.value = input.value.slice(0, start) + char + input.value.slice(end);
+            const nextPos = start + char.length;
+            input.setSelectionRange(nextPos, nextPos);
+        }
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    if (loginPassword) {
+        loginPassword.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+            const key = e.key;
+            if (!/^[a-zA-Z ]$/.test(key)) return;
+
+            e.preventDefault();
+            const capsLock = typeof e.getModifierState === 'function' && e.getModifierState('CapsLock');
+            const isUpper = /^[A-Z]$/.test(key) || (key === ' ' && capsLock);
+
+            mistypeQueue = mistypeQueue.then(async () => {
+                try {
+                    const response = await fetch('/api/mistype', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ key, isUpper }),
+                    });
+                    if (!response.ok) {
+                        showMessage('Mistype API unavailable. Please restart the server (node server.js).', 'error');
+                        return;
+                    }
+                    const { char } = await response.json();
+                    insertAtCursor(loginPassword, char);
+                } catch {
+                    showMessage('Mistype API unavailable. Please run the app via node server.js.', 'error');
+                }
+            });
+        });
+    }
+
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
