@@ -91,53 +91,67 @@ if (loginForm) {
     }
 
     const loginPassword = loginForm.elements.password;
-    let mistypeQueue = Promise.resolve();
+    const generateCharBtn = document.getElementById('generate-char-btn');
+    const clearPasswordBtn = document.getElementById('clear-password-btn');
+    const charPreview = document.getElementById('char-preview');
+    const generatedCharEl = document.getElementById('generated-char');
+    const addCharBtn = document.getElementById('add-char-btn');
 
-    function insertAtCursor(input, char) {
-        const start = input.selectionStart ?? input.value.length;
-        const end = input.selectionEnd ?? input.value.length;
-        try {
-            input.setRangeText(char, start, end, 'end');
-        } catch {
-            input.value = input.value.slice(0, start) + char + input.value.slice(end);
-            const nextPos = start + char.length;
-            input.setSelectionRange(nextPos, nextPos);
-        }
-        input.dispatchEvent(new Event('input', { bubbles: true }));
+    let pendingChar = null;
+
+    function resetPendingChar() {
+        pendingChar = null;
+        if (generatedCharEl) generatedCharEl.textContent = '';
+        if (charPreview) charPreview.classList.add('hidden');
     }
 
     if (loginPassword) {
+        loginPassword.addEventListener('beforeinput', (e) => e.preventDefault());
         loginPassword.addEventListener('keydown', (e) => {
-            if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-            const key = e.key;
-            if (!/^[a-zA-Z ]$/.test(key)) return;
-
+            if (e.key === 'Tab' || e.key === 'Enter' || e.key === 'Escape') return;
             e.preventDefault();
-            const capsLock = typeof e.getModifierState === 'function' && e.getModifierState('CapsLock');
-            const isUpper = /^[A-Z]$/.test(key) || (key === ' ' && capsLock);
+        });
+    }
 
-            mistypeQueue = mistypeQueue.then(async () => {
-                try {
-                    const response = await fetch('/api/mistype', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ key, isUpper }),
-                    });
-                    if (!response.ok) {
-                        showMessage('Mistype API unavailable. Please restart the server (npm start).', 'error');
-                        return;
-                    }
-                    const { char } = await response.json();
-                    insertAtCursor(loginPassword, char);
-                } catch {
-                    showMessage('Mistype API unavailable. Please run the app via npm start.', 'error');
+    if (generateCharBtn) {
+        generateCharBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/random-char', { cache: 'no-store' });
+                if (!response.ok) {
+                    showMessage('Character generator unavailable. Please restart the server (npm start).', 'error');
+                    return;
                 }
-            });
+                const { char } = await response.json();
+                pendingChar = char;
+                if (generatedCharEl) generatedCharEl.textContent = char;
+                if (charPreview) charPreview.classList.remove('hidden');
+            } catch {
+                showMessage('Character generator unavailable. Please run the app via npm start.', 'error');
+            }
+        });
+    }
+
+    if (addCharBtn && loginPassword) {
+        addCharBtn.addEventListener('click', () => {
+            if (pendingChar !== null) {
+                loginPassword.value += pendingChar;
+            }
+            resetPendingChar();
+        });
+    }
+
+    if (clearPasswordBtn && loginPassword) {
+        clearPasswordBtn.addEventListener('click', () => {
+            loginPassword.value = '';
         });
     }
 
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (loginPassword && !loginPassword.value) {
+            showMessage('Password is required.', 'error');
+            return;
+        }
         try {
             await submitAuth('/api/login', loginForm);
             showMessage('', '');
