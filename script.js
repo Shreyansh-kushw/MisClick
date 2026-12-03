@@ -47,10 +47,25 @@ async function submitAuth(endpoint, form) {
     return data;
 }
 
+const USERNAME_REGEX = /^[A-Za-z0-9_]+$/;
+const MIN_PASSWORD_LENGTH = 8;
+
 const signupForm = document.getElementById('signup-form');
 if (signupForm) {
     signupForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const username = signupForm.elements.username.value.trim();
+        const password = signupForm.elements.password.value;
+
+        if (!USERNAME_REGEX.test(username)) {
+            showMessage('Username can only contain letters, numbers, and underscores.', 'error');
+            return;
+        }
+        if (password.length < MIN_PASSWORD_LENGTH) {
+            showMessage('Password must be at least 8 characters.', 'error');
+            return;
+        }
+
         try {
             await submitAuth('/api/signup', signupForm);
             window.location.href = 'index.html?registered=1';

@@ -64,6 +64,9 @@ function readJsonBody(req) {
     });
 }
 
+const USERNAME_REGEX = /^[A-Za-z0-9_]+$/;
+const MIN_PASSWORD_LENGTH = 8;
+
 function validateCredentials(body) {
     const username = typeof body.username === 'string' ? body.username.trim() : '';
     const password = typeof body.password === 'string' ? body.password : '';
@@ -71,6 +74,16 @@ function validateCredentials(body) {
         return null;
     }
     return { username, password };
+}
+
+function validateSignupRules({ username, password }) {
+    if (!USERNAME_REGEX.test(username)) {
+        return 'Username can only contain letters, numbers, and underscores.';
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+        return 'Password must be at least 8 characters.';
+    }
+    return null;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -108,6 +121,11 @@ const server = http.createServer(async (req, res) => {
         const existing = users.find((u) => u.username.toLowerCase() === creds.username.toLowerCase());
 
         if (urlPath === '/api/signup') {
+            const ruleError = validateSignupRules(creds);
+            if (ruleError) {
+                sendJson(res, 400, { error: ruleError });
+                return;
+            }
             if (existing) {
                 sendJson(res, 409, { error: 'Username already exists.' });
                 return;
