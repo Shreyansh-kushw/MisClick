@@ -199,3 +199,156 @@ dialog button {
     justify-content: center;
     gap: 10px;
 }
+
+.game-title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin: 0 0 12px;
+}
+
+.game-status {
+    font-size: 0.95rem;
+    margin: 12px 0;
+}
+
+.game-status.win {
+    color: green;
+    font-weight: bold;
+}
+
+.game-status.lose {
+    color: red;
+    font-weight: bold;
+}
+
+.coin-badge {
+    width: 56px;
+    height: 56px;
+    line-height: 56px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.coin-badge.spinning {
+    animation: coin-spin 0.2s linear infinite;
+}
+
+@keyframes coin-spin {
+    from { transform: scaleX(1); }
+    50% { transform: scaleX(0.15); }
+    to { transform: scaleX(1); }
+}
+
+.hl-card {
+    display: inline-block;
+    min-width: 72px;
+    padding: 12px 18px;
+    border: 2px solid currentColor;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.shell-stage {
+    position: relative;
+    width: 240px;
+    height: 68px;
+    margin: 0 auto;
+}
+
+.shell-cup {
+    position: absolute;
+    top: 0;
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border: 2px solid #444;
+    border-radius: 14px 14px 4px 4px;
+    font-weight: bold;
+    transition: left 0.22s ease;
+}
+
+.shell-cup.revealed {
+    background: #fff;
+}
+
+.shell-cup.win {
+    border-color: green;
+    color: green;
+}
+
+.shell-cup.lose {
+    border-color: red;
+    color: red;
+}
+
+.timing-track {
+    position: relative;
+    width: 260px;
+    height: 26px;
+    margin: 0 auto;
+    border: 2px solid #444;
+    background: #eee;
+    overflow: hidden;
+}
+
+.timing-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: #7cd67c;
+}
+
+.timing-needle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    margin-left: -2px;
+    background: #111;
+}
+
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 92px);
+    gap: 10px;
+    justify-content: center;
+}
+
+.tile-btn {
+    height: 64px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: 2px solid #444;
+}
+
+.tile-btn.tile-safe {
+    border-color: green;
+    color: green;
+}
+
+.tile-btn.tile-bomb {
+    border-color: red;
+    color: red;
+}
+
+.tile-btn.tile-picked {
+    outline: 3px solid #111;
+}
+
+.demo-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    cursor: pointer;
+}
+
+.demo-game-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}

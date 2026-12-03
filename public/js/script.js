@@ -99,26 +99,43 @@ if (loginForm) {
     const gambleDialog = document.getElementById('gamble-dialog');
     const gamblePromptText = document.getElementById('gamble-prompt-text');
     const gamblePromptView = document.getElementById('gamble-prompt-view');
+    const gambleDemoView = document.getElementById('gamble-demo-view');
     const gambleGameView = document.getElementById('gamble-game-view');
+    const gambleGameStage = document.getElementById('gamble-game-stage');
     const gambleCloseBtn = document.getElementById('gamble-close-btn');
     const gambleConfirmBtn = document.getElementById('gamble-confirm-btn');
     const gambleCancelBtn = document.getElementById('gamble-cancel-btn');
-    const gambleWinBtn = document.getElementById('gamble-win-btn');
-    const gambleLoseBtn = document.getElementById('gamble-lose-btn');
+    const demoGamesBtn = document.getElementById('demo-games-btn');
+    const demoOpenPromptBtn = document.getElementById('demo-open-prompt-btn');
 
     const GAMBLE_PROMPTS = [
         'Gamble some?',
         'Put some on the line?',
-        'Whose a little girl? Give up?',
+        "Who's a little girl? Give up?",
         'Ride fast, die young!',
         'Live rich or die poor!',
-        'betting aint that bad!',
+        "Betting ain't that bad!",
     ];
-    const GAMBLE_TRIGGER_COUNT = 50;
+    const GAMBLE_TRIGGER_COUNT = 30;
 
     let pendingChar = null;
     let consecutiveGenerates = 0;
     let freeKeystrokesLeft = 0;
+    let activeGameCleanup = null;
+
+    function stopActiveGame() {
+        if (typeof activeGameCleanup === 'function') {
+            activeGameCleanup();
+            activeGameCleanup = null;
+        }
+    }
+
+    function closeGambleDialog() {
+        stopActiveGame();
+        if (gambleDialog && gambleDialog.open) {
+            gambleDialog.close();
+        }
+    }
 
     function resetPendingChar() {
         pendingChar = null;
@@ -137,20 +154,37 @@ if (loginForm) {
         }
     }
 
+    function showDialogView(view) {
+        if (gamblePromptView) gamblePromptView.classList.toggle('hidden', view !== 'prompt');
+        if (gambleDemoView) gambleDemoView.classList.toggle('hidden', view !== 'demo');
+        if (gambleGameView) gambleGameView.classList.toggle('hidden', view !== 'game');
+    }
+
     function openGambleDialog() {
         if (!gambleDialog) return;
+        stopActiveGame();
         const prompt = GAMBLE_PROMPTS[Math.floor(Math.random() * GAMBLE_PROMPTS.length)];
         if (gamblePromptText) gamblePromptText.textContent = prompt;
-        if (gamblePromptView) gamblePromptView.classList.remove('hidden');
-        if (gambleGameView) gambleGameView.classList.add('hidden');
+        showDialogView('prompt');
         if (typeof gambleDialog.showModal === 'function') {
             gambleDialog.showModal();
         }
     }
 
+    function launchMiniGame(gameId = null) {
+        showDialogView('game');
+        if (gambleGameStage && window.MisTypeGames) {
+            stopActiveGame();
+            const callbacks = { onWin: handleGambleWin, onLose: handleGambleLoss };
+            activeGameCleanup = gameId
+                ? window.MisTypeGames.startGame(gameId, gambleGameStage, callbacks)
+                : window.MisTypeGames.startRandomGame(gambleGameStage, callbacks);
+        }
+    }
+
     function handleGambleWin() {
         freeKeystrokesLeft += 2;
-        if (gambleDialog) gambleDialog.close();
+        closeGambleDialog();
         updateKeyboardAllowanceMessage();
     }
 
@@ -158,27 +192,36 @@ if (loginForm) {
         if (loginPassword) {
             loginPassword.value = loginPassword.value.slice(0, -2);
         }
-        if (gambleDialog) gambleDialog.close();
+        closeGambleDialog();
         showMessage('You lost! Last 2 characters removed.', 'error');
     }
 
-    if (gambleCloseBtn && gambleDialog) {
-        gambleCloseBtn.addEventListener('click', () => gambleDialog.close());
+    if (gambleDialog) {
+        gambleDialog.addEventListener('cancel', stopActiveGame);
     }
-    if (gambleCancelBtn && gambleDialog) {
-        gambleCancelBtn.addEventListener('click', () => gambleDialog.close());
+    if (gambleCloseBtn) {
+        gambleCloseBtn.addEventListener('click', closeGambleDialog);
+    }
+    if (gambleCancelBtn) {
+        gambleCancelBtn.addEventListener('click', closeGambleDialog);
     }
     if (gambleConfirmBtn) {
-        gambleConfirmBtn.addEventListener('click', () => {
-            if (gamblePromptView) gamblePromptView.classList.add('hidden');
-            if (gambleGameView) gambleGameView.classList.remove('hidden');
+        gambleConfirmBtn.addEventListener('click', () => launchMiniGame());
+    }
+    if (demoGamesBtn && gambleDialog) {
+        demoGamesBtn.addEventListener('click', () => {
+            stopActiveGame();
+            showDialogView('demo');
+            if (typeof gambleDialog.showModal === 'function') {
+                gambleDialog.showModal();
+            }
         });
     }
-    if (gambleWinBtn) {
-        gambleWinBtn.addEventListener('click', handleGambleWin);
+    if (demoOpenPromptBtn) {
+        demoOpenPromptBtn.addEventListener('click', openGambleDialog);
     }
-    if (gambleLoseBtn) {
-        gambleLoseBtn.addEventListener('click', handleGambleLoss);
+    for (const demoBtn of document.querySelectorAll('[data-demo-game]')) {
+        demoBtn.addEventListener('click', () => launchMiniGame(demoBtn.dataset.demoGame));
     }
 
     if (loginPassword) {

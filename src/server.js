@@ -15,6 +15,7 @@ const STATIC_FILES = {
     '/index.html': { file: 'index.html', type: 'text/html; charset=utf-8' },
     '/signup.html': { file: 'signup.html', type: 'text/html; charset=utf-8' },
     '/css/style.css': { file: path.join('css', 'style.css'), type: 'text/css; charset=utf-8' },
+    '/js/games.js': { file: path.join('js', 'games.js'), type: 'application/javascript; charset=utf-8' },
     '/js/script.js': { file: path.join('js', 'script.js'), type: 'application/javascript; charset=utf-8' },
 };
 

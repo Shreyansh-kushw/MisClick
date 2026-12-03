@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>MisType - Login</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/games.js" defer></script>
     <script src="js/script.js" defer></script>
 </head>
 <body>
@@ -57,7 +58,7 @@
         <small><a href="signup.html">Sign Up</a></small>
     </main>
     <dialog id="login-dialog">
-        <p>Login successful</p>
+        <p>Login successful!</p>
         <button type="button" id="dialog-close">OK</button>
     </dialog>
     <dialog id="gamble-dialog" aria-labelledby="gamble-prompt-text">
@@ -69,13 +70,21 @@
                 <button type="button" id="gamble-cancel-btn">Cancel</button>
             </div>
         </div>
-        <div id="gamble-game-view" class="hidden">
-            <p>Mini-game placeholder (games coming next)</p>
-            <div class="dialog-actions">
-                <button type="button" id="gamble-win-btn">Win</button>
-                <button type="button" id="gamble-lose-btn">Lose</button>
+        <div id="gamble-demo-view" class="hidden">
+            <p class="game-title">Demo: Choose a Mini-Game</p>
+            <div class="demo-game-list">
+                <button type="button" data-demo-game="coinFlip">Coin Flip</button>
+                <button type="button" data-demo-game="shellGame">3-Cup Shell Game</button>
+                <button type="button" data-demo-game="timingBar">Timing Bar</button>
+                <button type="button" data-demo-game="safeTile">Safe Tile</button>
+                <button type="button" data-demo-game="higherLower">Higher or Lower</button>
+                <button type="button" id="demo-open-prompt-btn">Random Gamble Prompt</button>
             </div>
         </div>
+        <div id="gamble-game-view" class="hidden">
+            <div id="gamble-game-stage"></div>
+        </div>
     </dialog>
+    <button type="button" id="demo-games-btn" class="demo-fab">Test Games (Demo)</button>
 </body>
 </html>
