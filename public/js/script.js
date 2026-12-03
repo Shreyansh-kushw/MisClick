@@ -115,6 +115,11 @@ if (loginForm) {
         'Ride fast, die young!',
         'Live rich or die poor!',
         "Betting ain't that bad!",
+        'Fortune favours the foolish!',
+        'Risk it for the biscuit!',
+        'Play hard, lose harder!',
+        'Rich today, broke tomorrow!',
+        'Winners take chances, losers take naps!',
     ];
     const GAMBLE_TRIGGER_COUNT = 30;
 
