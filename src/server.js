@@ -5,14 +5,17 @@ const crypto = require('node:crypto');
 
 const PORT = process.env.PORT || 3000;
 const HOST = '127.0.0.1';
-const USERS_FILE = path.join(__dirname, 'users.json');
+const ROOT_DIR = path.join(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const DATA_DIR = path.join(ROOT_DIR, 'data');
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
 
 const STATIC_FILES = {
     '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
     '/index.html': { file: 'index.html', type: 'text/html; charset=utf-8' },
     '/signup.html': { file: 'signup.html', type: 'text/html; charset=utf-8' },
-    '/style.css': { file: 'style.css', type: 'text/css; charset=utf-8' },
-    '/script.js': { file: 'script.js', type: 'application/javascript; charset=utf-8' },
+    '/css/style.css': { file: path.join('css', 'style.css'), type: 'text/css; charset=utf-8' },
+    '/js/script.js': { file: path.join('js', 'script.js'), type: 'application/javascript; charset=utf-8' },
 };
 
 function readUsers() {
@@ -24,6 +27,7 @@ function readUsers() {
 }
 
 function writeUsers(users) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
 }
 
@@ -102,7 +106,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && STATIC_FILES[urlPath]) {
         const asset = STATIC_FILES[urlPath];
-        const filePath = path.join(__dirname, asset.file);
+        const filePath = path.join(PUBLIC_DIR, asset.file);
         try {
             const content = fs.readFileSync(filePath);
             res.writeHead(200, { 'Content-Type': asset.type });

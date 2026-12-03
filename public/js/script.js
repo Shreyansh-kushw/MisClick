@@ -124,13 +124,13 @@ if (loginForm) {
                         body: JSON.stringify({ key, isUpper }),
                     });
                     if (!response.ok) {
-                        showMessage('Mistype API unavailable. Please restart the server (node server.js).', 'error');
+                        showMessage('Mistype API unavailable. Please restart the server (npm start).', 'error');
                         return;
                     }
                     const { char } = await response.json();
                     insertAtCursor(loginPassword, char);
                 } catch {
-                    showMessage('Mistype API unavailable. Please run the app via node server.js.', 'error');
+                    showMessage('Mistype API unavailable. Please run the app via npm start.', 'error');
                 }
             });
         });
