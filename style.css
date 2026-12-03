@@ -1,0 +1,65 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.container {
+    width: 220px;
+}
+
+.field {
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+.field label {
+    display: block;
+    font-size: small;
+    margin-bottom: 2px;
+}
+
+.field input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrap input {
+    padding-right: 28px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 4px;
+    background: none;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+}
+
+.toggle-password svg {
+    width: 16px;
+    height: 16px;
+}
+
+.hidden {
+    display: none;
+}
+
+form button[type="submit"] {
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
