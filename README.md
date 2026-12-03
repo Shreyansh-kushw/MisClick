@@ -2,6 +2,12 @@
 
 **MisType** is a playful "impossible login" web app where creating an account is easy, but logging back in turns your password field into a test of patience and luck.
 
+## Demo
+
+<video src="./demo.mp4" controls width="640"></video>
+
+[Watch demo.mp4](./demo.mp4)
+
 ## How It Works
 
 ### 1. Sign Up
@@ -56,6 +62,7 @@ Requires **Node.js** (no external packages or installation needed).
 
 ```text
 MisType/
+├── demo.mp4             # Demo video
 ├── package.json         # Start and dev scripts
 ├── public/              # Frontend pages, styles, and browser scripts
 │   ├── index.html       # Login page + gamble modal
