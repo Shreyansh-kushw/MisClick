@@ -62,7 +62,6 @@
         <button type="button" id="dialog-close">OK</button>
     </dialog>
     <dialog id="gamble-dialog" aria-labelledby="gamble-prompt-text">
-        <button type="button" id="gamble-close-btn" class="dialog-close-x" aria-label="Close">&times;</button>
         <div id="gamble-prompt-view">
             <p id="gamble-prompt-text"></p>
             <div class="dialog-actions">
@@ -70,26 +69,9 @@
                 <button type="button" id="gamble-cancel-btn">Cancel</button>
             </div>
         </div>
-        <div id="gamble-demo-view" class="hidden">
-            <p class="game-title">Demo: Choose a Mini-Game.</p>
-            <div class="demo-game-list">
-                <button type="button" data-demo-game="coinFlip">Coin Flip</button>
-                <button type="button" data-demo-game="shellGame">3-Cup Shell Game</button>
-                <button type="button" data-demo-game="timingBar">Timing Bar</button>
-                <button type="button" data-demo-game="safeTile">Safe Tile</button>
-                <button type="button" data-demo-game="higherLower">Higher or Lower</button>
-                <button type="button" data-demo-game="russianRoulette">Russian Roulette</button>
-                <button type="button" data-demo-game="oddEvenDice">Odd or Even Dice</button>
-                <button type="button" data-demo-game="reactionTest">Reaction Test</button>
-                <button type="button" data-demo-game="memoryFlash">Memory Flash</button>
-                <button type="button" data-demo-game="stroopTest">Stroop Color Trap</button>
-                <button type="button" id="demo-open-prompt-btn" class="demo-full-row">Random Gamble Prompt</button>
-            </div>
-        </div>
         <div id="gamble-game-view" class="hidden">
             <div id="gamble-game-stage"></div>
         </div>
     </dialog>
-    <button type="button" id="demo-games-btn" class="demo-fab">Test Games (Demo)</button>
 </body>
 </html>
