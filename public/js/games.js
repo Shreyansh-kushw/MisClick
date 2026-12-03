@@ -207,7 +207,7 @@
         }
         rafId = requestAnimationFrame(tick);
 
-        stopBtn.addEventListener('click', () => {
+        function handleStop() {
             if (stopped) return;
             stopped = true;
             stopBtn.disabled = true;
@@ -217,7 +217,13 @@
             status.textContent = won ? 'Hit! You win!' : 'Missed! You lose!';
             status.className = `game-status ${won ? 'win' : 'lose'}`;
             timer = setTimeout(() => (won ? onWin() : onLose()), 850);
+        }
+
+        stopBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleStop();
         });
+        stopBtn.addEventListener('click', handleStop);
 
         return () => {
             stopped = true;
@@ -339,7 +345,7 @@
         const title = el('p', 'game-title', 'Reaction Test');
         const box = el('button', 'reaction-box waiting', 'Wait for green...');
         box.type = 'button';
-        const status = el('p', 'game-status', 'Click within 400ms once it turns green!');
+        const status = el('p', 'game-status', 'Click within 500ms once it turns green!');
         container.append(title, box, status);
 
         const delay = 1200 + randInt(1600);
@@ -356,13 +362,13 @@
                 box.disabled = true;
                 box.className = 'reaction-box fail';
                 box.textContent = 'Too slow!';
-                status.textContent = 'Over 400ms! You lose!';
+                status.textContent = 'Over 500ms! You lose!';
                 status.className = 'game-status lose';
                 timers.push(setTimeout(onLose, 850));
-            }, 400));
+            }, 500));
         }, delay));
 
-        box.addEventListener('click', () => {
+        function handlePress() {
             if (phase === 'done') return;
             if (phase === 'waiting') {
                 phase = 'done';
@@ -380,12 +386,23 @@
                 phase = 'done';
                 timers.forEach(clearTimeout);
                 box.disabled = true;
-                const won = elapsed <= 400;
+                const won = elapsed <= 500;
                 box.className = `reaction-box ${won ? 'success' : 'fail'}`;
                 box.textContent = `${elapsed}ms`;
-                status.textContent = won ? `${elapsed}ms! You win!` : `${elapsed}ms (>400ms)! You lose!`;
+                status.textContent = won ? `${elapsed}ms! You win!` : `${elapsed}ms (>500ms)! You lose!`;
                 status.className = `game-status ${won ? 'win' : 'lose'}`;
                 timers.push(setTimeout(() => (won ? onWin() : onLose()), 850));
+            }
+        }
+
+        box.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handlePress();
+        });
+        box.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handlePress();
             }
         });
 
@@ -420,7 +437,7 @@
             status.textContent = 'Type the 4-symbol code.';
             form.classList.remove('hidden');
             input.focus();
-        }, 1200);
+        }, 1000);
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -454,7 +471,7 @@
         const title = el('p', 'game-title', 'Stroop Color Trap');
         const wordEl = el('div', 'stroop-word', wordColor.name.toUpperCase());
         wordEl.style.color = inkColor.hex;
-        const status = el('p', 'game-status', 'Click the INK color within 2.5s!');
+        const status = el('p', 'game-status', 'Click the INK color within 2s!');
         const grid = el('div', 'stroop-grid');
 
         const buttons = shuffle([...colors]).map((c) => {
@@ -485,7 +502,7 @@
             status.textContent = `Time's up! Ink was ${inkColor.name}. You lose!`;
             status.className = 'game-status lose';
             timers.push(setTimeout(onLose, 850));
-        }, 2500));
+        }, 2000));
 
         return () => timers.forEach(clearTimeout);
     }

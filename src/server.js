@@ -104,7 +104,10 @@ const server = http.createServer(async (req, res) => {
         const filePath = path.join(PUBLIC_DIR, asset.file);
         try {
             const content = fs.readFileSync(filePath);
-            res.writeHead(200, { 'Content-Type': asset.type });
+            res.writeHead(200, {
+                'Content-Type': asset.type,
+                'Cache-Control': 'no-store',
+            });
             res.end(content);
         } catch {
             sendJson(res, 500, { error: 'Failed to load file' });
