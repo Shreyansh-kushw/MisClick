@@ -96,8 +96,29 @@ if (loginForm) {
     const charPreview = document.getElementById('char-preview');
     const generatedCharEl = document.getElementById('generated-char');
     const addCharBtn = document.getElementById('add-char-btn');
+    const gambleDialog = document.getElementById('gamble-dialog');
+    const gamblePromptText = document.getElementById('gamble-prompt-text');
+    const gamblePromptView = document.getElementById('gamble-prompt-view');
+    const gambleGameView = document.getElementById('gamble-game-view');
+    const gambleCloseBtn = document.getElementById('gamble-close-btn');
+    const gambleConfirmBtn = document.getElementById('gamble-confirm-btn');
+    const gambleCancelBtn = document.getElementById('gamble-cancel-btn');
+    const gambleWinBtn = document.getElementById('gamble-win-btn');
+    const gambleLoseBtn = document.getElementById('gamble-lose-btn');
+
+    const GAMBLE_PROMPTS = [
+        'Gamble some?',
+        'Put some on the line?',
+        'Whose a little girl? Give up?',
+        'Ride fast, die young!',
+        'Live rich or die poor!',
+        'betting aint that bad!',
+    ];
+    const GAMBLE_TRIGGER_COUNT = 50;
 
     let pendingChar = null;
+    let consecutiveGenerates = 0;
+    let freeKeystrokesLeft = 0;
 
     function resetPendingChar() {
         pendingChar = null;
@@ -105,11 +126,71 @@ if (loginForm) {
         if (charPreview) charPreview.classList.add('hidden');
     }
 
+    function updateKeyboardAllowanceMessage() {
+        if (freeKeystrokesLeft > 0) {
+            showMessage(
+                `You won! Type ${freeKeystrokesLeft} character(s) with keyboard (no backspace).`,
+                'success'
+            );
+        } else {
+            showMessage('', '');
+        }
+    }
+
+    function openGambleDialog() {
+        if (!gambleDialog) return;
+        const prompt = GAMBLE_PROMPTS[Math.floor(Math.random() * GAMBLE_PROMPTS.length)];
+        if (gamblePromptText) gamblePromptText.textContent = prompt;
+        if (gamblePromptView) gamblePromptView.classList.remove('hidden');
+        if (gambleGameView) gambleGameView.classList.add('hidden');
+        if (typeof gambleDialog.showModal === 'function') {
+            gambleDialog.showModal();
+        }
+    }
+
+    function handleGambleWin() {
+        freeKeystrokesLeft += 2;
+        if (gambleDialog) gambleDialog.close();
+        updateKeyboardAllowanceMessage();
+    }
+
+    function handleGambleLoss() {
+        if (loginPassword) {
+            loginPassword.value = loginPassword.value.slice(0, -2);
+        }
+        if (gambleDialog) gambleDialog.close();
+        showMessage('You lost! Last 2 characters removed.', 'error');
+    }
+
+    if (gambleCloseBtn && gambleDialog) {
+        gambleCloseBtn.addEventListener('click', () => gambleDialog.close());
+    }
+    if (gambleCancelBtn && gambleDialog) {
+        gambleCancelBtn.addEventListener('click', () => gambleDialog.close());
+    }
+    if (gambleConfirmBtn) {
+        gambleConfirmBtn.addEventListener('click', () => {
+            if (gamblePromptView) gamblePromptView.classList.add('hidden');
+            if (gambleGameView) gambleGameView.classList.remove('hidden');
+        });
+    }
+    if (gambleWinBtn) {
+        gambleWinBtn.addEventListener('click', handleGambleWin);
+    }
+    if (gambleLoseBtn) {
+        gambleLoseBtn.addEventListener('click', handleGambleLoss);
+    }
+
     if (loginPassword) {
         loginPassword.addEventListener('beforeinput', (e) => e.preventDefault());
         loginPassword.addEventListener('keydown', (e) => {
             if (e.key === 'Tab' || e.key === 'Enter' || e.key === 'Escape') return;
             e.preventDefault();
+            if (freeKeystrokesLeft > 0 && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+                loginPassword.value += e.key;
+                freeKeystrokesLeft -= 1;
+                updateKeyboardAllowanceMessage();
+            }
         });
     }
 
@@ -125,6 +206,12 @@ if (loginForm) {
                 pendingChar = char;
                 if (generatedCharEl) generatedCharEl.textContent = char;
                 if (charPreview) charPreview.classList.remove('hidden');
+
+                consecutiveGenerates += 1;
+                if (consecutiveGenerates >= GAMBLE_TRIGGER_COUNT) {
+                    consecutiveGenerates = 0;
+                    openGambleDialog();
+                }
             } catch {
                 showMessage('Character generator unavailable. Please run the app via npm start.', 'error');
             }
@@ -136,6 +223,7 @@ if (loginForm) {
             if (pendingChar !== null) {
                 loginPassword.value += pendingChar;
             }
+            consecutiveGenerates = 0;
             resetPendingChar();
         });
     }

@@ -161,9 +161,15 @@ form button[type="submit"] {
 }
 
 dialog {
+    position: relative;
     text-align: center;
     font-size: 1rem;
-    padding: 24px 32px;
+    padding: 28px 32px 24px;
+    min-width: 260px;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
 }
 
 dialog p {
@@ -174,4 +180,22 @@ dialog button {
     font-size: 1rem;
     padding: 6px 18px;
     cursor: pointer;
+}
+
+.dialog-close-x {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    line-height: 1;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
 }

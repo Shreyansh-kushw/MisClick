@@ -60,5 +60,22 @@
         <p>Login successful</p>
         <button type="button" id="dialog-close">OK</button>
     </dialog>
+    <dialog id="gamble-dialog" aria-labelledby="gamble-prompt-text">
+        <button type="button" id="gamble-close-btn" class="dialog-close-x" aria-label="Close">&times;</button>
+        <div id="gamble-prompt-view">
+            <p id="gamble-prompt-text"></p>
+            <div class="dialog-actions">
+                <button type="button" id="gamble-confirm-btn">Gamble</button>
+                <button type="button" id="gamble-cancel-btn">Cancel</button>
+            </div>
+        </div>
+        <div id="gamble-game-view" class="hidden">
+            <p>Mini-game placeholder (games coming next)</p>
+            <div class="dialog-actions">
+                <button type="button" id="gamble-win-btn">Win</button>
+                <button type="button" id="gamble-lose-btn">Lose</button>
+            </div>
+        </div>
+    </dialog>
 </body>
 </html>
