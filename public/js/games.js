@@ -256,12 +256,251 @@
         return () => clearTimeout(timer);
     }
 
+    function playRussianRoulette(container, { onWin, onLose }) {
+        let timer = null;
+        const chambers = shuffle([true, true, true, false, false, false]); // true = loaded, false = empty
+        const title = el('p', 'game-title', 'Russian Roulette');
+        const cylinder = el('div', 'cylinder-row');
+        const dots = chambers.map(() => {
+            const dot = el('span', 'chamber-dot', '?');
+            cylinder.appendChild(dot);
+            return dot;
+        });
+        const status = el('p', 'game-status', '3 loaded, 3 empty. Spin and pull the trigger!');
+        const triggerBtn = el('button', '', 'Spin & Pull Trigger');
+        triggerBtn.type = 'button';
+        container.append(title, cylinder, status, triggerBtn);
+
+        triggerBtn.addEventListener('click', () => {
+            triggerBtn.disabled = true;
+            cylinder.classList.add('spinning');
+            status.textContent = 'Spinning cylinder...';
+
+            timer = setTimeout(() => {
+                cylinder.classList.remove('spinning');
+                const picked = randInt(chambers.length);
+                dots.forEach((dot, i) => {
+                    dot.textContent = chambers[i] ? '!' : '○';
+                    dot.classList.add(chambers[i] ? 'chamber-loaded' : 'chamber-empty');
+                    if (i === picked) dot.classList.add('chamber-picked');
+                });
+                const loaded = chambers[picked];
+                status.textContent = loaded ? 'BANG! Loaded chamber. You lose!' : 'Click! Empty chamber. You win!';
+                status.className = `game-status ${loaded ? 'lose' : 'win'}`;
+                timer = setTimeout(() => (loaded ? onLose() : onWin()), 900);
+            }, 650);
+        });
+
+        return () => clearTimeout(timer);
+    }
+
+    function playOddEvenDice(container, { onWin, onLose }) {
+        let timer = null;
+        const title = el('p', 'game-title', 'Odd or Even Dice');
+        const die = el('div', 'hl-card', '?');
+        const status = el('p', 'game-status', 'Pick Odd or Even.');
+        const actions = el('div', 'dialog-actions');
+        const oddBtn = el('button', '', 'Odd');
+        const evenBtn = el('button', '', 'Even');
+        oddBtn.type = 'button';
+        evenBtn.type = 'button';
+        actions.append(oddBtn, evenBtn);
+        container.append(title, die, status, actions);
+
+        function roll(choice) {
+            oddBtn.disabled = true;
+            evenBtn.disabled = true;
+            die.classList.add('spinning');
+            status.textContent = 'Rolling...';
+
+            timer = setTimeout(() => {
+                die.classList.remove('spinning');
+                const value = 1 + randInt(6);
+                const parity = value % 2 === 1 ? 'Odd' : 'Even';
+                die.textContent = String(value);
+                const won = choice === parity;
+                status.textContent = `Rolled ${value} (${parity})! ${won ? 'You win!' : 'You lose!'}`;
+                status.className = `game-status ${won ? 'win' : 'lose'}`;
+                timer = setTimeout(() => (won ? onWin() : onLose()), 850);
+            }, 550);
+        }
+
+        oddBtn.addEventListener('click', () => roll('Odd'));
+        evenBtn.addEventListener('click', () => roll('Even'));
+
+        return () => clearTimeout(timer);
+    }
+
+    function playReactionTest(container, { onWin, onLose }) {
+        const timers = [];
+        let phase = 'waiting'; // waiting | go | done
+        let goTime = 0;
+
+        const title = el('p', 'game-title', 'Reaction Test');
+        const box = el('button', 'reaction-box waiting', 'Wait for green...');
+        box.type = 'button';
+        const status = el('p', 'game-status', 'Click within 400ms once it turns green!');
+        container.append(title, box, status);
+
+        const delay = 1200 + randInt(1600);
+        timers.push(setTimeout(() => {
+            if (phase !== 'waiting') return;
+            phase = 'go';
+            goTime = performance.now();
+            box.className = 'reaction-box go';
+            box.textContent = 'CLICK NOW!';
+
+            timers.push(setTimeout(() => {
+                if (phase !== 'go') return;
+                phase = 'done';
+                box.disabled = true;
+                box.className = 'reaction-box fail';
+                box.textContent = 'Too slow!';
+                status.textContent = 'Over 400ms! You lose!';
+                status.className = 'game-status lose';
+                timers.push(setTimeout(onLose, 850));
+            }, 400));
+        }, delay));
+
+        box.addEventListener('click', () => {
+            if (phase === 'done') return;
+            if (phase === 'waiting') {
+                phase = 'done';
+                timers.forEach(clearTimeout);
+                box.disabled = true;
+                box.className = 'reaction-box fail';
+                box.textContent = 'Too early!';
+                status.textContent = 'Clicked too early! You lose!';
+                status.className = 'game-status lose';
+                timers.push(setTimeout(onLose, 850));
+                return;
+            }
+            if (phase === 'go') {
+                const elapsed = Math.round(performance.now() - goTime);
+                phase = 'done';
+                timers.forEach(clearTimeout);
+                box.disabled = true;
+                const won = elapsed <= 400;
+                box.className = `reaction-box ${won ? 'success' : 'fail'}`;
+                box.textContent = `${elapsed}ms`;
+                status.textContent = won ? `${elapsed}ms! You win!` : `${elapsed}ms (>400ms)! You lose!`;
+                status.className = `game-status ${won ? 'win' : 'lose'}`;
+                timers.push(setTimeout(() => (won ? onWin() : onLose()), 850));
+            }
+        });
+
+        return () => timers.forEach(clearTimeout);
+    }
+
+    function playMemoryFlash(container, { onWin, onLose }) {
+        let timer = null;
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) {
+            code += alphabet[randInt(alphabet.length)];
+        }
+
+        const title = el('p', 'game-title', 'Memory Flash');
+        const display = el('div', 'hl-card', code);
+        const status = el('p', 'game-status', 'Memorize this 4-symbol code!');
+        const form = el('form', 'memory-form hidden');
+        const input = el('input', 'memory-input');
+        input.type = 'text';
+        input.maxLength = 4;
+        input.autocomplete = 'off';
+        input.placeholder = 'Enter code';
+        input.setAttribute('aria-label', 'Enter memorized 4-symbol code');
+        const submitBtn = el('button', '', 'Submit');
+        submitBtn.type = 'submit';
+        form.append(input, submitBtn);
+        container.append(title, display, status, form);
+
+        timer = setTimeout(() => {
+            display.textContent = '????';
+            status.textContent = 'Type the 4-symbol code.';
+            form.classList.remove('hidden');
+            input.focus();
+        }, 1200);
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const guess = input.value.trim().toUpperCase();
+            if (!guess) return;
+            input.disabled = true;
+            submitBtn.disabled = true;
+            display.textContent = code;
+            const won = guess === code;
+            status.textContent = won ? 'Exact match! You win!' : `Wrong! Code was ${code}. You lose!`;
+            status.className = `game-status ${won ? 'win' : 'lose'}`;
+            timer = setTimeout(() => (won ? onWin() : onLose()), 900);
+        });
+
+        return () => clearTimeout(timer);
+    }
+
+    function playStroopTest(container, { onWin, onLose }) {
+        const timers = [];
+        let finished = false;
+        const colors = [
+            { name: 'Red', hex: '#d93025' },
+            { name: 'Blue', hex: '#1a73e8' },
+            { name: 'Green', hex: '#188038' },
+            { name: 'Orange', hex: '#e37400' },
+        ];
+        const wordColor = colors[randInt(colors.length)];
+        const inkChoices = colors.filter((c) => c.name !== wordColor.name);
+        const inkColor = inkChoices[randInt(inkChoices.length)];
+
+        const title = el('p', 'game-title', 'Stroop Color Trap');
+        const wordEl = el('div', 'stroop-word', wordColor.name.toUpperCase());
+        wordEl.style.color = inkColor.hex;
+        const status = el('p', 'game-status', 'Click the INK color within 2.5s!');
+        const grid = el('div', 'stroop-grid');
+
+        const buttons = shuffle([...colors]).map((c) => {
+            const btn = el('button', '', c.name);
+            btn.type = 'button';
+            btn.addEventListener('click', () => {
+                if (finished) return;
+                finished = true;
+                timers.forEach(clearTimeout);
+                buttons.forEach((b) => { b.disabled = true; });
+                const won = c.name === inkColor.name;
+                status.textContent = won
+                    ? 'Correct ink color! You win!'
+                    : `Wrong! Ink was ${inkColor.name}. You lose!`;
+                status.className = `game-status ${won ? 'win' : 'lose'}`;
+                timers.push(setTimeout(() => (won ? onWin() : onLose()), 850));
+            });
+            grid.appendChild(btn);
+            return btn;
+        });
+
+        container.append(title, wordEl, status, grid);
+
+        timers.push(setTimeout(() => {
+            if (finished) return;
+            finished = true;
+            buttons.forEach((b) => { b.disabled = true; });
+            status.textContent = `Time's up! Ink was ${inkColor.name}. You lose!`;
+            status.className = 'game-status lose';
+            timers.push(setTimeout(onLose, 850));
+        }, 2500));
+
+        return () => timers.forEach(clearTimeout);
+    }
+
     const GAMES_BY_ID = {
         coinFlip: playCoinFlip,
         shellGame: playShellGame,
         timingBar: playTimingBar,
         safeTile: playSafeTile,
         higherLower: playHigherLower,
+        russianRoulette: playRussianRoulette,
+        oddEvenDice: playOddEvenDice,
+        reactionTest: playReactionTest,
+        memoryFlash: playMemoryFlash,
+        stroopTest: playStroopTest,
     };
     const GAMES = Object.values(GAMES_BY_ID);
 

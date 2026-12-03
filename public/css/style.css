@@ -232,7 +232,8 @@ dialog button {
     font-weight: bold;
 }
 
-.coin-badge.spinning {
+.coin-badge.spinning,
+.hl-card.spinning {
     animation: coin-spin 0.2s linear infinite;
 }
 
@@ -348,7 +349,98 @@ dialog button {
 }
 
 .demo-game-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(135px, 1fr));
     gap: 8px;
+}
+
+.demo-full-row {
+    grid-column: 1 / -1;
+}
+
+.cylinder-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cylinder-row.spinning {
+    animation: coin-spin 0.18s linear infinite;
+}
+
+.chamber-dot {
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    border-radius: 50%;
+    border: 2px solid #444;
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+.chamber-dot.chamber-loaded {
+    border-color: red;
+    color: red;
+}
+
+.chamber-dot.chamber-empty {
+    border-color: green;
+    color: green;
+}
+
+.chamber-dot.chamber-picked {
+    outline: 3px solid #111;
+}
+
+.reaction-box {
+    width: 240px;
+    height: 90px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: 2px solid #444;
+    color: #fff;
+}
+
+.reaction-box.waiting {
+    background: #c62828;
+}
+
+.reaction-box.go {
+    background: #2e7d32;
+}
+
+.reaction-box.success {
+    background: #2e7d32;
+}
+
+.reaction-box.fail {
+    background: #757575;
+}
+
+.memory-form {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.memory-input {
+    width: 110px;
+    font-size: 1.05rem;
+    padding: 6px 8px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.stroop-word {
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.stroop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 110px);
+    gap: 8px;
+    justify-content: center;
 }
